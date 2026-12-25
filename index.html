@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ekrandaki Güzeller Güzeli Hanımefendiye</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* Telefon ekranları (320px+) merkeze alınarak tasarlanan pastel pembe, krem ve beyaz düzen */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      color: #4b1d26;
+      background:
+        radial-gradient(circle at 22% 16%, rgba(255, 255, 255, 0.96) 0%, transparent 46%),
+        radial-gradient(circle at 80% 22%, rgba(252, 224, 232, 0.86) 0%, transparent 50%),
+        radial-gradient(circle at 50% 94%, rgba(246, 206, 216, 0.75) 0%, transparent 55%),
+        linear-gradient(165deg, #fffbf6 0%, #fce8ec 45%, #f8dbe2 78%, #fff6f8 100%);
+    }
+
+    .font-playfair {
+      font-family: "Playfair Display", Georgia, serif;
+    }
+
+    /* Yumuşak atmosferik ışıklar (bokeh) */
+    .bokeh {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(50px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.48;
+      animation: bokehFloat 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes bokehFloat {
+      0% {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      100% {
+        transform: translate3d(20px, -24px, 0) scale(1.1);
+      }
+    }
+
+    /* Üst başlık yumuşak geliş */
+    .headline-fade {
+      opacity: 0;
+      transform: translateY(12px);
+      animation: softAppear 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+    }
+
+    /* Alt not bağlantısı buket açıldıktan sonra zarifçe belirir */
+    .note-trigger {
+      opacity: 0;
+      transform: translateY(10px);
+      position: relative;
+      transition:
+        opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+        color 0.3s ease;
+    }
+
+    .note-trigger.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .note-trigger::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 2px;
+      width: 36%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(140, 42, 62, 0.72), transparent);
+      transform: translateX(-50%);
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .note-trigger:hover::after,
+    .note-trigger:focus-visible::after {
+      width: 92%;
+    }
+
+    @keyframes softAppear {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Buket sahnesi: mobilde genişliğin %90'ı ve büyük dikey alan */
+    .bouquet-stage {
+      width: 90vw;
+      max-width: 560px;
+      height: 65dvh;
+      min-height: 360px;
+      max-height: 700px;
+    }
+
+    @media (min-width: 640px) {
+      .bouquet-stage {
+        width: 88vw;
+        max-width: 640px;
+        height: 68dvh;
+        min-height: 440px;
+      }
+    }
+
+    #bouquet-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+    }
+
+    /* Zarif not penceresi (modal) */
+    .modal-overlay {
+      opacity: 0;
+      pointer-events: none;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      background: rgba(65, 22, 32, 0.24);
+      transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-glass {
+      opacity: 0;
+      transform: translateY(16px) scale(0.96);
+      background: linear-gradient(145deg, rgba(255, 252, 252, 0.9), rgba(253, 236, 240, 0.84));
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow:
+        0 26px 64px rgba(102, 24, 42, 0.18),
+        inset 0 1px 2px rgba(255, 255, 255, 0.96);
+      transition:
+        transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.38s ease;
+    }
+
+    .modal-overlay.open .modal-glass {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  </style>
+</head>
+<body class="relative min-h-dvh flex flex-col items-center justify-between px-2.5 sm:px-4 pt-3.5 pb-4 sm:pt-7 sm:pb-7">
+  <!-- Arka Plan Bokeh Işıkları -->
+  <div class="bokeh w-72 h-72 bg-rose-200 -top-10 -left-10" style="animation-duration: 19s;" aria-hidden="true"></div>
+  <div class="bokeh w-80 h-80 bg-amber-50 bottom-6 -right-12" style="animation-duration: 23s; animation-delay: -6s;" aria-hidden="true"></div>
+  <div class="bokeh w-64 h-64 bg-pink-200/70 top-1/3 left-1/2" style="animation-duration: 17s; animation-delay: -3s;" aria-hidden="true"></div>
+
+  <!-- En Üst Başlık -->
+  <header class="relative z-20 w-full max-w-2xl text-center px-1 shrink-0">
+    <h1
+      class="headline-fade font-playfair text-[21px] leading-[1.24] min-[360px]:text-[24px] sm:text-[36px] md:text-[42px] font-normal tracking-wide text-[#521824] drop-shadow-[0_2px_10px_rgba(255,255,255,0.88)]"
+    >
+      Herkes çiçek alır, ben senin için kodladım.
+    </h1>
+  </header>
+
+  <!-- Ortada Büyük Kırmızı Gül Buketi ve İnce Toprak Zemini -->
+  <main class="relative z-10 w-full flex-1 flex flex-col items-center justify-center my-1">
+    <div id="bouquet-box" class="bouquet-stage relative flex items-end justify-center">
+      <canvas id="bouquet-canvas" aria-label="Toprak zemininden büyüyüp açılan büyük kırmızı gül buketi"></canvas>
+    </div>
+
+    <!-- Gül buketinin hemen altında tıklanabilir not bağlantısı -->
+    <div class="mt-2.5 sm:mt-4 text-center shrink-0">
+      <button
+        id="open-note"
+        type="button"
+        class="note-trigger inline-flex items-center justify-center italic text-[19px] min-[360px]:text-[21px] sm:text-[24px] text-[#7a293a] hover:text-[#450d19] px-3 py-1.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-300 rounded-full"
+        aria-haspopup="dialog"
+        aria-controls="note-modal"
+      >
+        Küçük bir notum var açarmısın
+      </button>
+    </div>
+  </main>
+
+  <!-- Alt güvenlik payı -->
+  <div class="h-0.5 shrink-0" aria-hidden="true"></div>
+
+  <!-- Not Penceresi -->
+  <div
+    id="note-modal"
+    class="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="note-heading"
+  >
+    <div class="modal-glass relative w-full max-w-[360px] sm:max-w-[440px] max-h-[86dvh] overflow-y-auto rounded-3xl px-6 py-8 sm:px-10 sm:py-11 text-center">
+      <button
+        id="close-note"
+        type="button"
+        aria-label="Kapat"
+        class="absolute top-3.5 right-4 w-9 h-9 rounded-full flex items-center justify-center text-2xl leading-none text-[#8a4150] hover:text-[#48101c] hover:bg-rose-100/70 transition-colors cursor-pointer focus:outline-none"
+      >
+        &times;
+      </button>
+
+      <span id="note-heading" class="sr-only">Küçük bir notum var açarmısın</span>
+
+      <div class="w-12 h-px bg-rose-300/80 mx-auto mb-5"></div>
+
+      <p class="text-[21px] sm:text-[25px] leading-[1.45] text-[#491520] font-medium">
+        Belki sevdiğin biri var, evet biliyorum ama içimden geldi.
+      </p>
+      <p class="italic text-[21px] sm:text-[25px] leading-[1.45] text-[#6b1526] mt-4 sm:mt-5">
+        Unutmadım seni, gitmiyorsun aklımdan hanımefendi. 🌹
+      </p>
+
+      <div class="w-12 h-px bg-rose-300/80 mx-auto mt-6"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const canvas = document.getElementById("bouquet-canvas");
+      const ctx = canvas.getContext("2d");
+
+      function clamp(v, min, max) {
+        return Math.max(min, Math.min(max, v));
+      }
+
+      function easeOutCubic(t) {
+        return 1 - Math.pow(1 - t, 3);
+      }
+
+      function easeInOutQuad(t) {
+        return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      }
+
+      function easeOutBackSoft(t) {
+        const c1 = 0.7;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+      }
+
+      function cubicBezierPoint(p0, p1, p2, p3, t) {
+        const mt = 1 - t;
+        const mt2 = mt * mt;
+        const mt3 = mt2 * mt;
+        const t2 = t * t;
+        const t3 = t2 * t;
+        return {
+          x: mt3 * p0.x + 3 * mt2 * t * p1.x + 3 * mt * t2 * p2.x + t3 * p3.x,
+          y: mt3 * p0.y + 3 * mt2 * t * p1.y + 3 * mt * t2 * p2.y + t3 * p3.y
+        };
+      }
+
+      function cubicBezierAngle(p0, p1, p2, p3, t) {
+        const mt = 1 - t;
+        const dx = 3 * mt * mt * (p1.x - p0.x) + 6 * mt * t * (p2.x - p1.x) + 3 * t * t * (p3.x - p2.x);
+        const dy = 3 * mt * mt * (p1.y - p0.y) + 6 * mt * t * (p2.y - p1.y) + 3 * t * t * (p3.y - p2.y);
+        return Math.atan2(dy, dx);
+      }
+
+      function createRng(seed) {
+        let s = seed % 2147483647;
+        if (s <= 0) s += 2147483646;
+        return function () {
+          s = (s * 16807) % 2147483647;
+          return (s - 1) / 2147483646;
+        };
+      }
+
+      // Mantıksal çizim alanı: altta ince toprak zemin (y=528..540) ve üstte büyük, dolgun kırmızı güller
+      const VW = 520;
+      const VH = 540;
+      const SOIL_TOP_Y = 526;
+      const ROOT_Y = 538;
+
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      // 7 büyük ve dolgun kırmızı gül sapı ve çiçek başları (toprak altından başlar)
+      const stems = [
+        {
+          p0: { x: 256, y: ROOT_Y }, p1: { x: 222, y: 392 }, p2: { x: 144, y: 245 }, p3: { x: 132, y: 126 },
+          growDelay: 0.35, growDur: 1.85, bloomDelay: 2.05, bloomDur: 2.25, scale: 1.48, tilt: -0.22, seed: 101,
+          stemWidth: 7.4,
+          swayAmp: 0.032, swayFreq: 1.05, swayPhase: 0.3,
+          leaves: [{ t: 0.34, side: -1, size: 1.24 }, { t: 0.56, side: 1, size: 1.1 }, { t: 0.74, side: -1, size: 1.02 }],
+          thorns: [{ t: 0.42, side: 1 }, { t: 0.64, side: -1 }]
+        },
+        {
+          p0: { x: 264, y: ROOT_Y }, p1: { x: 298, y: 392 }, p2: { x: 376, y: 248 }, p3: { x: 388, y: 130 },
+          growDelay: 0.45, growDur: 1.85, bloomDelay: 2.38, bloomDur: 2.3, scale: 1.48, tilt: 0.22, seed: 202,
+          stemWidth: 7.4,
+          swayAmp: 0.034, swayFreq: 0.98, swayPhase: 1.8,
+          leaves: [{ t: 0.32, side: 1, size: 1.24 }, { t: 0.54, side: -1, size: 1.1 }, { t: 0.74, side: 1, size: 1.02 }],
+          thorns: [{ t: 0.44, side: -1 }, { t: 0.66, side: 1 }]
+        },
+        {
+          p0: { x: 260, y: ROOT_Y }, p1: { x: 256, y: 360 }, p2: { x: 264, y: 196 }, p3: { x: 260, y: 88 },
+          growDelay: 0.22, growDur: 1.9, bloomDelay: 2.72, bloomDur: 2.35, scale: 1.72, tilt: -0.04, seed: 303,
+          stemWidth: 8.2,
+          swayAmp: 0.028, swayFreq: 1.12, swayPhase: 2.7,
+          leaves: [{ t: 0.30, side: -1, size: 1.28 }, { t: 0.46, side: 1, size: 1.22 }, { t: 0.66, side: -1, size: 1.0 }, { t: 0.78, side: 1, size: 0.92 }],
+          thorns: [{ t: 0.38, side: 1 }, { t: 0.58, side: -1 }, { t: 0.74, side: 1 }]
+        },
+        {
+          p0: { x: 252, y: ROOT_Y }, p1: { x: 196, y: 410 }, p2: { x: 118, y: 302 }, p3: { x: 96, y: 224 },
+          growDelay: 0.62, growDur: 1.75, bloomDelay: 3.05, bloomDur: 2.2, scale: 1.44, tilt: -0.28, seed: 404,
+          stemWidth: 7.0,
+          swayAmp: 0.036, swayFreq: 1.18, swayPhase: 3.8,
+          leaves: [{ t: 0.42, side: -1, size: 1.16 }, { t: 0.66, side: 1, size: 1.0 }],
+          thorns: [{ t: 0.52, side: 1 }]
+        },
+        {
+          p0: { x: 268, y: ROOT_Y }, p1: { x: 324, y: 410 }, p2: { x: 402, y: 302 }, p3: { x: 424, y: 226 },
+          growDelay: 0.68, growDur: 1.75, bloomDelay: 3.36, bloomDur: 2.15, scale: 1.44, tilt: 0.28, seed: 505,
+          stemWidth: 7.0,
+          swayAmp: 0.035, swayFreq: 1.02, swayPhase: 4.9,
+          leaves: [{ t: 0.42, side: 1, size: 1.16 }, { t: 0.66, side: -1, size: 1.0 }],
+          thorns: [{ t: 0.52, side: -1 }]
+        },
+        {
+          p0: { x: 260, y: ROOT_Y }, p1: { x: 268, y: 415 }, p2: { x: 252, y: 282 }, p3: { x: 260, y: 192 },
+          growDelay: 0.28, growDur: 1.85, bloomDelay: 3.68, bloomDur: 2.25, scale: 1.78, tilt: 0.04, seed: 606,
+          stemWidth: 8.6,
+          swayAmp: 0.026, swayFreq: 0.94, swayPhase: 1.1,
+          leaves: [{ t: 0.36, side: 1, size: 1.22 }, { t: 0.52, side: -1, size: 1.16 }],
+          thorns: [{ t: 0.44, side: -1 }, { t: 0.68, side: 1 }]
+        },
+        {
+          p0: { x: 258, y: ROOT_Y }, p1: { x: 234, y: 365 }, p2: { x: 188, y: 188 }, p3: { x: 194, y: 78 },
+          growDelay: 0.78, growDur: 1.8, bloomDelay: 3.95, bloomDur: 2.05, scale: 1.18, tilt: -0.18, seed: 707,
+          stemWidth: 5.8,
+          swayAmp: 0.038, swayFreq: 1.22, swayPhase: 5.5,
+          leaves: [{ t: 0.62, side: -1, size: 0.94 }],
+          thorns: []
+        }
+      ];
+
+      // Zarif cipso dalları (toprak zemininden yükselir)
+      const cipsoSprigs = [
+        { p0: { x: 254, y: ROOT_Y }, p1: { x: 172, y: 340 }, p2: { x: 82, y: 192 }, p3: { x: 64, y: 112 }, delay: 0.72, seed: 801 },
+        { p0: { x: 266, y: ROOT_Y }, p1: { x: 348, y: 340 }, p2: { x: 438, y: 192 }, p3: { x: 456, y: 116 }, delay: 0.82, seed: 802 },
+        { p0: { x: 260, y: ROOT_Y }, p1: { x: 286, y: 325 }, p2: { x: 336, y: 152 }, p3: { x: 328, y: 68 }, delay: 0.62, seed: 803 },
+        { p0: { x: 258, y: ROOT_Y }, p1: { x: 214, y: 332 }, p2: { x: 146, y: 160 }, p3: { x: 154, y: 76 }, delay: 0.88, seed: 804 }
+      ];
+
+      cipsoSprigs.forEach((sp) => {
+        const rng = createRng(sp.seed);
+        sp.buds = [];
+        for (let i = 0; i < 9; i++) {
+          sp.buds.push({
+            t: 0.62 + rng() * 0.38,
+            ox: (rng() - 0.5) * 46,
+            oy: (rng() - 0.5) * 38,
+            r: 2.6 + rng() * 2.6,
+            phase: rng() * Math.PI * 2
+          });
+        }
+      });
+
+      // Her gül için dolgun katmanlı taç yapraklar
+      stems.forEach((stem) => {
+        const rng = createRng(stem.seed);
+        const layers = [
+          { count: 9, dist: 40, size: 35, core: "#6d0719", mid: "#a8112b", edge: "#de2e4e", ringOrder: 4 },
+          { count: 8, dist: 31, size: 30, core: "#5c0514", mid: "#9c0e27", edge: "#d42243", ringOrder: 3 },
+          { count: 6, dist: 22, size: 24, core: "#4c0410", mid: "#8a0a20", edge: "#c41838", ringOrder: 2 },
+          { count: 5, dist: 14, size: 18, core: "#3a020c", mid: "#72071a", edge: "#ad122e", ringOrder: 1 },
+          { count: 4, dist: 7, size: 13, core: "#2a0108", mid: "#560513", edge: "#8a0c23", ringOrder: 0 }
+        ];
+
+        stem.petals = [];
+        let angleAcc = rng() * Math.PI * 2;
+        layers.forEach((layer) => {
+          for (let i = 0; i < layer.count; i++) {
+            stem.petals.push({
+              angle: angleAcc + (i / layer.count) * Math.PI * 2 + (rng() - 0.5) * 0.24,
+              dist: layer.dist * (0.94 + rng() * 0.14),
+              size: layer.size * (0.94 + rng() * 0.18),
+              curl: (rng() - 0.5) * 0.22,
+              ringOrder: layer.ringOrder,
+              core: layer.core,
+              mid: layer.mid,
+              edge: layer.edge,
+              hasDew: layer.ringOrder >= 2 && rng() > 0.76,
+              dewX: (rng() - 0.5) * 10,
+              dewY: -6 - rng() * 10,
+              dewSize: 1.5 + rng() * 1.4,
+              breathePhase: rng() * Math.PI * 2
+            });
+          }
+          angleAcc += 0.52;
+        });
+      });
+
+      // Ekranın alt bölümünde ince toprak zemini
+      function drawThinSoil(elapsed) {
+        const p = easeOutCubic(clamp(elapsed / 0.65, 0, 1));
+        if (p <= 0.005) return;
+
+        const h = 12 * p;
+        const leftX = 18;
+        const rightX = VW - 18;
+
+        ctx.save();
+        ctx.globalAlpha = p;
+
+        const soilGrad = ctx.createLinearGradient(0, SOIL_TOP_Y - 1, 0, SOIL_TOP_Y + h + 2);
+        soilGrad.addColorStop(0, "#7a4d3c");
+        soilGrad.addColorStop(0.5, "#593528");
+        soilGrad.addColorStop(1, "#3b2117");
+
+        ctx.beginPath();
+        ctx.moveTo(leftX, SOIL_TOP_Y + 2);
+        ctx.quadraticCurveTo(VW * 0.5, SOIL_TOP_Y - 2, rightX, SOIL_TOP_Y + 2);
+        ctx.lineTo(rightX - 4, SOIL_TOP_Y + h);
+        ctx.quadraticCurveTo(VW * 0.5, SOIL_TOP_Y + h + 2, leftX + 4, SOIL_TOP_Y + h);
+        ctx.closePath();
+        ctx.fillStyle = soilGrad;
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawLeaf(x, y, angle, size, openProgress) {
+        if (openProgress <= 0.01) return;
+        const p = easeOutBackSoft(clamp(openProgress, 0, 1));
+        const len = 56 * size * p;
+        const w = 23 * size * p;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+
+        const grad = ctx.createLinearGradient(0, 0, 0, -len);
+        grad.addColorStop(0, "#162c1c");
+        grad.addColorStop(0.5, "#255231");
+        grad.addColorStop(1, "#3b7345");
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(-w, -len * 0.25, -w * 0.92, -len * 0.72, 0, -len);
+        ctx.bezierCurveTo(w * 0.92, -len * 0.72, w, -len * 0.25, 0, 0);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(140, 190, 140, 0.3)";
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0, -3);
+        ctx.quadraticCurveTo(1.2, -len * 0.5, 0, -len * 0.94);
+        ctx.strokeStyle = "rgba(165, 210, 160, 0.38)";
+        ctx.lineWidth = 1.05;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawThorn(x, y, angle, side) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.beginPath();
+        ctx.moveTo(0, -3 * side);
+        ctx.quadraticCurveTo(3, -8 * side, 7, -10 * side);
+        ctx.quadraticCurveTo(1, -2 * side, 0, 3 * side);
+        ctx.closePath();
+        ctx.fillStyle = "#3c1f21";
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawSepals(bloomProgress) {
+        const sepalCount = 5;
+        const peel = easeOutCubic(clamp(bloomProgress * 1.15, 0, 1));
+        for (let i = 0; i < sepalCount; i++) {
+          const angle = (i / sepalCount) * Math.PI * 2;
+          const length = 27 * (0.5 + 0.5 * peel);
+          const spread = 13 + peel * 21;
+
+          ctx.save();
+          ctx.rotate(angle);
+          ctx.beginPath();
+          ctx.moveTo(-6, 0);
+          ctx.quadraticCurveTo(-8, -length * 0.6, 0, -spread - length * 0.65);
+          ctx.quadraticCurveTo(8, -length * 0.6, 6, 0);
+          ctx.closePath();
+          const grad = ctx.createLinearGradient(0, 0, 0, -spread - length);
+          grad.addColorStop(0, "#1f4428");
+          grad.addColorStop(1, "#4b8554");
+          ctx.fillStyle = grad;
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function drawRosePetal(petal, bloomProgress, time) {
+        const layerDelay = petal.ringOrder * 0.14;
+        const localT = clamp((bloomProgress - layerDelay) / 0.58, 0, 1);
+        const bloom = easeOutBackSoft(localT);
+        const breathe = bloomProgress > 0.85 ? Math.sin(time * 1.25 + petal.breathePhase) * 0.032 : 0;
+
+        const currentDist = petal.dist * (0.24 + 0.76 * bloom) * (1 + breathe);
+        const currentSize = petal.size * (0.52 + 0.5 * bloom);
+        const twist = (1 - bloom) * 0.48;
+
+        ctx.save();
+        ctx.rotate(petal.angle + twist);
+        ctx.translate(0, -currentDist);
+        ctx.rotate(petal.curl + breathe * 0.5);
+
+        ctx.shadowColor = "rgba(26, 2, 8, 0.44)";
+        ctx.shadowBlur = 9;
+        ctx.shadowOffsetY = 4;
+
+        const grad = ctx.createRadialGradient(0, currentSize * 0.18, currentSize * 0.08, 0, -currentSize * 0.25, currentSize * 1.05);
+        grad.addColorStop(0, petal.core);
+        grad.addColorStop(0.55, petal.mid);
+        grad.addColorStop(0.88, petal.edge);
+        grad.addColorStop(1, "#ff6d87");
+
+        const w = currentSize * 0.96;
+        const h = currentSize * 0.88;
+        ctx.beginPath();
+        ctx.moveTo(-w * 0.42, h * 0.36);
+        ctx.bezierCurveTo(-w * 1.08, -h * 0.08, -w * 0.72, -h * 0.95, 0, -h * 0.92);
+        ctx.bezierCurveTo(w * 0.72, -h * 0.95, w * 1.08, -h * 0.08, w * 0.42, h * 0.36);
+        ctx.quadraticCurveTo(0, h * 0.58, -w * 0.42, h * 0.36);
+        ctx.closePath();
+
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.shadowColor = "transparent";
+        ctx.strokeStyle = "rgba(255, 200, 210, 0.28)";
+        ctx.lineWidth = 0.95;
+        ctx.stroke();
+
+        if (petal.hasDew && bloom > 0.65) {
+          ctx.save();
+          ctx.globalAlpha = (bloom - 0.65) / 0.35;
+          ctx.beginPath();
+          ctx.arc(petal.dewX, petal.dewY, petal.dewSize, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.52)";
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(petal.dewX - 0.5, petal.dewY - 0.5, petal.dewSize * 0.38, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      function drawStemAndRose(stem, elapsed, time, bouquetFinished) {
+        const growProgress = clamp((elapsed - stem.growDelay) / stem.growDur, 0, 1);
+        const easedGrow = easeInOutQuad(growProgress);
+        if (easedGrow <= 0.005) return;
+
+        // Buket tamamlandıktan sonra her gül sapıyla birlikte yumuşak ve doğal rüzgâr esintisinde sallanır
+        const windBlend = bouquetFinished ? 1 : clamp((elapsed - 5.2) / 1.1, 0, 1);
+        const individualSway =
+          Math.sin(time * stem.swayFreq + stem.swayPhase) * stem.swayAmp * windBlend;
+        const swayX = Math.sin(individualSway) * 145 * easedGrow;
+
+        const p0 = stem.p0;
+        const p1 = { x: stem.p1.x + swayX * 0.32, y: stem.p1.y };
+        const p2 = { x: stem.p2.x + swayX * 0.72, y: stem.p2.y };
+        const p3 = { x: stem.p3.x + swayX, y: stem.p3.y };
+
+        const steps = 38;
+        const maxStep = Math.floor(steps * easedGrow);
+
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        const stemGrad = ctx.createLinearGradient(p0.x, p0.y, p3.x, p3.y);
+        stemGrad.addColorStop(0, "#17301e");
+        stemGrad.addColorStop(0.55, "#275132");
+        stemGrad.addColorStop(1, "#396e43");
+
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        for (let i = 1; i <= maxStep; i++) {
+          const pt = cubicBezierPoint(p0, p1, p2, p3, i / steps);
+          ctx.lineTo(pt.x, pt.y);
+        }
+        const tip = cubicBezierPoint(p0, p1, p2, p3, easedGrow);
+        ctx.lineTo(tip.x, tip.y);
+        ctx.strokeStyle = stemGrad;
+        ctx.lineWidth = stem.stemWidth;
+        ctx.stroke();
+
+        stem.thorns.forEach((th) => {
+          if (easedGrow > th.t + 0.04) {
+            const pt = cubicBezierPoint(p0, p1, p2, p3, th.t);
+            const ang = cubicBezierAngle(p0, p1, p2, p3, th.t);
+            drawThorn(pt.x, pt.y, ang, th.side);
+          }
+        });
+
+        stem.leaves.forEach((lf) => {
+          const leafOpen = (easedGrow - lf.t) / 0.28;
+          if (leafOpen > 0) {
+            const pt = cubicBezierPoint(p0, p1, p2, p3, lf.t);
+            const ang = cubicBezierAngle(p0, p1, p2, p3, lf.t);
+            const leafAngle = ang + lf.side * 1.12;
+            drawLeaf(pt.x, pt.y, leafAngle, lf.size, leafOpen);
+          }
+        });
+
+        const budScale = clamp((easedGrow - 0.65) / 0.35, 0, 1);
+        const bloomProgress = clamp((elapsed - stem.bloomDelay) / stem.bloomDur, 0, 1);
+        const easedBloom = easeOutCubic(bloomProgress);
+
+        if (budScale > 0.02) {
+          ctx.save();
+          ctx.translate(tip.x, tip.y);
+          ctx.rotate(stem.tilt + individualSway * 1.15);
+          const headScale =
+            stem.scale * (0.28 + 0.72 * easeOutCubic(budScale)) * (0.78 + 0.22 * easedBloom);
+          ctx.scale(headScale, headScale);
+
+          drawSepals(easedBloom);
+
+          for (let i = 0; i < stem.petals.length; i++) {
+            drawRosePetal(stem.petals[i], easedBloom, time);
+          }
+
+          const coreGrad = ctx.createRadialGradient(0, 0, 1, 0, 0, 11);
+          coreGrad.addColorStop(0, "#1e0005");
+          coreGrad.addColorStop(0.6, "#48030e");
+          coreGrad.addColorStop(1, "#7d091e");
+          ctx.beginPath();
+          ctx.arc(0, 0, 9 * (0.7 + 0.3 * easedBloom), 0, Math.PI * 2);
+          ctx.fillStyle = coreGrad;
+          ctx.fill();
+
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      function drawCipso(sp, elapsed, time, bouquetFinished) {
+        const p = clamp((elapsed - sp.delay) / 2.2, 0, 1);
+        if (p <= 0.01) return;
+        const g = easeInOutQuad(p);
+
+        const windBlend = bouquetFinished ? 1 : clamp((elapsed - 5.2) / 1.1, 0, 1);
+        const swayX = Math.sin(time * 0.95 + sp.seed) * 6 * windBlend;
+        const p0 = sp.p0;
+        const p1 = { x: sp.p1.x + swayX * 0.3, y: sp.p1.y };
+        const p2 = { x: sp.p2.x + swayX * 0.7, y: sp.p2.y };
+        const p3 = { x: sp.p3.x + swayX, y: sp.p3.y };
+
+        ctx.save();
+        ctx.strokeStyle = "rgba(72, 112, 74, 0.72)";
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        const steps = 24;
+        for (let i = 1; i <= Math.floor(steps * g); i++) {
+          const pt = cubicBezierPoint(p0, p1, p2, p3, i / steps);
+          ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.stroke();
+
+        sp.buds.forEach((b) => {
+          const bp = clamp((g - b.t + 0.1) / 0.25, 0, 1);
+          if (bp > 0) {
+            const base = cubicBezierPoint(p0, p1, p2, p3, Math.min(b.t, g));
+            const bx = base.x + b.ox * easeOutCubic(bp) + Math.sin(time * 1.05 + b.phase) * 1.6;
+            const by = base.y + b.oy * easeOutCubic(bp) + Math.cos(time * 0.88 + b.phase) * 1.3;
+
+            ctx.beginPath();
+            ctx.moveTo(base.x, base.y);
+            ctx.lineTo(bx, by);
+            ctx.strokeStyle = "rgba(90, 128, 86, 0.45)";
+            ctx.lineWidth = 0.85;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(bx, by, b.r * easeOutBackSoft(bp), 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(255, 253, 250, 0.96)";
+            ctx.shadowColor = "rgba(255, 255, 255, 0.85)";
+            ctx.shadowBlur = 4;
+            ctx.fill();
+            ctx.shadowColor = "transparent";
+          }
+        });
+
+        ctx.restore();
+      }
+
+      function drawBottomRibbon(elapsed, time, bouquetFinished) {
+        const rp = clamp((elapsed - 1.45) / 1.2, 0, 1);
+        if (rp <= 0.01) return;
+        const alpha = easeOutCubic(rp);
+        const windBlend = bouquetFinished ? 1 : clamp((elapsed - 5.2) / 1.1, 0, 1);
+        const ribbonTilt = Math.sin(time * 0.9) * 0.025 * windBlend;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(260, 444);
+        ctx.rotate(ribbonTilt);
+
+        const grad = ctx.createLinearGradient(-36, -10, 36, 14);
+        grad.addColorStop(0, "#c05168");
+        grad.addColorStop(0.5, "#f2a8b8");
+        grad.addColorStop(1, "#942e44");
+
+        ctx.beginPath();
+        ctx.moveTo(-4, 4);
+        ctx.quadraticCurveTo(-24, 34, -36, 72);
+        ctx.lineTo(-22, 66);
+        ctx.lineTo(-14, 74);
+        ctx.quadraticCurveTo(-6, 38, 2, 6);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(4, 4);
+        ctx.quadraticCurveTo(26, 34, 38, 72);
+        ctx.lineTo(24, 66);
+        ctx.lineTo(16, 74);
+        ctx.quadraticCurveTo(6, 38, -2, 6);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.roundRect(-24, -8, 48, 14, 7);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(-3, -1);
+        ctx.bezierCurveTo(-36, -24, -56, -4, -40, 14);
+        ctx.bezierCurveTo(-28, 24, -12, 12, -3, 2);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(3, -1);
+        ctx.bezierCurveTo(36, -24, 56, -4, 40, 14);
+        ctx.bezierCurveTo(28, 24, 12, 12, 3, 2);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.ellipse(0, -1, 9, 7.5, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "#9c2d44";
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      let startTime = null;
+      const openBtn = document.getElementById("open-note");
+      let noteRevealed = false;
+
+      function render(now) {
+        if (startTime === null) startTime = now;
+        const elapsed = (now - startTime) / 1000;
+        const time = now / 1000;
+
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Telefon ekranında genişliği ve yüksekliği doldurarak büyük, dolgun bir buket sunumu
+        const isNarrow = canvas.width < canvas.height * 0.92;
+        const scale = isNarrow
+          ? Math.min(canvas.width / (VW * 0.94), canvas.height / (VH * 0.92))
+          : Math.min(canvas.width / VW, canvas.height / VH);
+        const offsetX = (canvas.width - VW * scale) / 2;
+        const offsetY = canvas.height - VH * scale;
+
+        ctx.translate(offsetX, offsetY);
+        ctx.scale(scale, scale);
+
+        // 1. İnce toprak zemini
+        drawThinSoil(elapsed);
+
+        const bouquetFinished = elapsed >= 6.0;
+        if (elapsed >= 4.4 && !noteRevealed) {
+          noteRevealed = true;
+          openBtn.classList.add("is-visible");
+        }
+
+        // 2-7. Sapların büyümesi, yapraklar, tomurcuklar, farklı zamanlarda açılan güller ve rüzgârda sallanma
+        cipsoSprigs.forEach((sp) => drawCipso(sp, elapsed, time, bouquetFinished));
+        stems.forEach((stem) => drawStemAndRose(stem, elapsed, time, bouquetFinished));
+        drawBottomRibbon(elapsed, time, bouquetFinished);
+
+        ctx.restore();
+        requestAnimationFrame(render);
+      }
+
+      requestAnimationFrame(render);
+
+      const closeBtn = document.getElementById("close-note");
+      const modal = document.getElementById("note-modal");
+
+      function openModal() {
+        modal.classList.add("open");
+        closeBtn.focus();
+      }
+
+      function closeModal() {
+        modal.classList.remove("open");
+        openBtn.focus();
+      }
+
+      openBtn.addEventListener("click", openModal);
+      closeBtn.addEventListener("click", closeModal);
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modal.classList.contains("open")) closeModal();
+      });
+    })();
+  </script>
+</body>
+</html>
